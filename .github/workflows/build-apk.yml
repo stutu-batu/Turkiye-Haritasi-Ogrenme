@@ -28,6 +28,14 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Uygulama ikonunu olustur (assets/icon-only.png varsa)
+        run: |
+          if [ -f assets/icon-only.png ]; then
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#9dd0d2' --iconBackgroundColorDark '#9dd0d2'
+          else
+            echo "assets/icon-only.png yok, varsayilan ikon kullanilacak"
+          fi
+
       - name: APK derle
         working-directory: android
         run: |
