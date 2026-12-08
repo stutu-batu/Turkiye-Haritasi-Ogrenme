@@ -28,13 +28,15 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Uygulama ikonunu olustur (assets/icon-only.png varsa)
+      - name: Yatay ekran ayari
         run: |
-          if [ -f assets/icon-only.png ]; then
-            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#9dd0d2' --iconBackgroundColorDark '#9dd0d2'
-          else
-            echo "assets/icon-only.png yok, varsayilan ikon kullanilacak"
-          fi
+          sed -i 's|<activity|<activity android:screenOrientation="sensorLandscape"|' android/app/src/main/AndroidManifest.xml
+          grep -n "sensorLandscape" android/app/src/main/AndroidManifest.xml
+
+      - name: Uygulama ikonunu olustur
+        run: |
+          pip install pillow
+          python3 tools/make_icons.py
 
       - name: APK derle
         working-directory: android
