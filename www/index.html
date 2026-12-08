@@ -4,7 +4,7 @@
 <title>Türkiye Haritası Şehir Bulma Oyunu</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,Arial,sans-serif;background:#9dd0d2;color:#111;font-size:clamp(13px,4.2vh,19px)}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,Arial,sans-serif;background:#64b2f1;color:#111;font-size:clamp(13px,4.2vh,19px)}
 body{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .screen{display:none;width:100%;height:100%}
 .screen.on{display:flex}
@@ -43,10 +43,11 @@ label.chk input{width:1.3em;height:1.3em}
   <div class="row">
     <label class="sl" id="regBox">Bölge <select id="regSel"></select></label>
     <span class="row" id="timeBox"><span>Süre (sn)</span><span class="row" id="timeRow"></span></span>
-    <label class="chk"><input type="checkbox" id="showNames" checked> İl isimleri</label>
+    <label class="chk" id="namesBox"><input type="checkbox" id="showNames" checked> İl isimleri</label>
     <label class="chk"><input type="checkbox" id="sfx" checked> Ses</label>
   </div>
   <button class="play" id="playBtn">▶</button>
+  <text>Umarım yardımcı oluyordur. -Batu</text>
   <div id="warn"></div>
   <input type="file" id="svgFile" accept=".svg,image/svg+xml" style="display:none">
 </div></div>
@@ -332,9 +333,9 @@ const REG={
 "Doğu Anadolu":["Ağrı","Ardahan","Bingöl","Bitlis","Elazığ","Erzincan","Erzurum","Hakkâri","Iğdır","Kars","Malatya","Muş","Tunceli","Van"],
 "Güneydoğu Anadolu":["Adıyaman","Batman","Diyarbakır","Gaziantep","Kilis","Mardin","Siirt","Şanlıurfa","Şırnak"]};
 const MODES={
- klasik:{n:'Klasik',d:'Süreli oyun. Doğru bilince il eski rengine döner.'},
- deneme:{n:'Deneme',d:'300 sn · Tüm Türkiye · Doğru yeşil, yanlış kırmızı kalır.'},
- sinav:{n:'Sınav',d:'Süre yok · Seçtiğin yer gri olur · Sonuç en sonda.'}};
+ klasik:{n:'Klasik',d:'Normal öğrenmek için'},
+ deneme:{n:'Deneme',d:'Kendini dene ve sonucu hemen gör'},
+ sinav:{n:'Sınav',d:'Adeta gerçek bir sınav'}};
 
 const norm=s=>(s||'').toLocaleLowerCase('tr').replace(/[ıîi̇]/g,'i').replace(/[şś]/g,'s').replace(/ğ/g,'g').replace(/[üû]/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/â/g,'a').replace(/[^a-z]/g,'');
 const M={};PL.forEach(n=>M[norm(n)]=n);
@@ -365,7 +366,8 @@ function snd(type){
 function chips(host,items,key,fmt,cb){host.innerHTML='';items.forEach(v=>{const b=document.createElement('button');b.className='chip'+(sel[key]===v?' sel':'');b.textContent=fmt(v);b.onclick=()=>{sel[key]=v;chips(host,items,key,fmt,cb);cb&&cb()};host.appendChild(b)})}
 function onMode(){
   $('modeDesc').textContent=MODES[sel.mode].d;
-  $('regBox').style.display=sel.mode==='deneme'?'none':'';
+  $('regBox').style.display=sel.mode==='klasik'?'':'none';
+  $('namesBox').style.display=sel.mode==='klasik'?'':'none';
   $('timeBox').style.display=sel.mode==='klasik'?'':'none';
   $('showNames').checked=sel.mode==='klasik'}
 chips($('modeRow'),Object.keys(MODES),'mode',k=>MODES[k].n,onMode);
@@ -414,7 +416,7 @@ $('playBtn').onclick=async()=>{
   show('game');start()};
 function start(){
   stop();
-  const m=sel.mode,names=m==='deneme'?PL:REG[sel.reg];
+  const m=sel.mode,names=m==='klasik'?REG[sel.reg]:PL;
   svg.querySelectorAll('.lab').forEach(l=>l.remove());
   Object.entries(prov).forEach(([n,els])=>els.forEach(e=>{e.classList.remove('ok','bad','ans-ok','ans-bad','mark');e.classList.toggle('off',!names.includes(n))}));
   if(orig)svg.setAttribute('viewBox',orig.join(' '));
@@ -425,7 +427,7 @@ function start(){
     const px=(x2-x1)*.06,py=(y2-y1)*.06;svg.setAttribute('viewBox',[x1-px,y1-py,x2-x1+2*px,y2-y1+2*py].join(' '))}
   const m2=svg.getScreenCTM().inverse(),vb=svg.viewBox.baseVal;
   const fs=(vb.width||800)/(names.length>40?95:55);
-  if($('showNames').checked)names.forEach(n=>{const e=(prov[n]||[])[0];if(!e)return;
+  if(m==='klasik'&&$('showNames').checked)names.forEach(n=>{const e=(prov[n]||[])[0];if(!e)return;
     const [a,b,c,d]=toSvg(e,m2);const t=document.createElementNS('http://www.w3.org/2000/svg','text');
     t.setAttribute('class','lab');t.setAttribute('x',(a+c)/2);t.setAttribute('y',(b+d)/2);t.style.fontSize=fs+'px';t.textContent=n;svg.appendChild(t)});
   state={m,pool:shuffle(names),i:0,score:0,tries:0,miss:[],ans:{},total:names.length,active:true,lock:false,left:m==='klasik'?sel.time:300};
