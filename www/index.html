@@ -1,69 +1,78 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Türkiye Haritası Şehir Bulma Oyunu</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;font-family:system-ui,Arial,sans-serif;background:#9dd0d2;color:#111;overflow:hidden}
-.screen{display:none;height:100%;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;gap:10px;overflow:auto}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,Arial,sans-serif;background:#9dd0d2;color:#111;font-size:clamp(13px,4.2vh,19px)}
+body{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.screen{display:none;width:100%;height:100%}
 .screen.on{display:flex}
-h1{font-size:clamp(22px,5vw,40px);margin:0 0 6px}
-.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
-.chip{padding:10px 16px;border-radius:22px;background:#fff;border:3px solid #222;font-size:18px;cursor:pointer}
+.mwrap,.rwrap{width:100%;max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;padding:1vh 3vw;text-align:center}
+h1{font-size:clamp(17px,6.5vh,32px);margin:0}
+.row{display:flex;flex-wrap:wrap;gap:1.2vh 1.2vw;justify-content:center;align-items:center}
+.chip{padding:.5em 1em;border-radius:2em;background:#fff;border:3px solid #222;font-size:inherit;color:#111}
 .chip.sel{background:#222;color:#fff}
-.lbl{font-size:20px;margin-top:8px}
-label.chk{font-size:20px;display:flex;align-items:center;gap:8px}
-label.chk input{width:24px;height:24px}
-.play{width:84px;height:84px;border-radius:50%;border:0;background:#f1f1f1;box-shadow:0 3px 8px #0006;font-size:38px;margin-top:10px}
-#game{padding:0;gap:0;justify-content:flex-start}
-#mapHost{flex:1;width:100%;min-height:0;background:#9dd0d2}
+#modeDesc{min-height:1.3em;opacity:.85}
+select{font-size:inherit;padding:.35em .6em;border:2px solid #222;border-radius:.8em;background:#fff}
+label.chk,label.sl{display:flex;align-items:center;gap:.4em}
+label.chk input{width:1.3em;height:1.3em}
+.play{width:min(15vh,72px);height:min(15vh,72px);border-radius:50%;border:0;background:#f1f1f1;box-shadow:0 3px 8px #0006;font-size:min(7vh,32px);color:#222}
+#warn{color:#900;font-size:.8em;max-width:480px}
+#game{flex-direction:column}
+#mapHost{flex:1;width:100%;min-height:0}
 #mapHost svg{width:100%;height:100%;display:block;touch-action:manipulation}
 [data-p]{fill:#f3dfa6;stroke:#999;stroke-width:.6;cursor:pointer;transition:fill .15s}
 [data-p].off{fill:#d9d2b8;opacity:.45;pointer-events:none}
-[data-p].ok{fill:#6a9a4a!important}[data-p].bad{fill:#e56b4f!important}
+[data-p].ok,[data-p].ans-ok{fill:#6a9a4a!important}
+[data-p].bad,[data-p].ans-bad{fill:#e56b4f!important}
+[data-p].mark{fill:#9a9a9a!important}
 .lab{font-size:9px;fill:#111;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
-#bar{width:100%;display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#fff8;font-size:18px;gap:8px}
-#q{font-size:clamp(24px,6vw,36px);font-weight:600}
-#menuBtn{width:44px;height:44px;border-radius:50%;border:2px solid #444;background:#f3f3f3;font-size:22px}
-#res .big{font-size:56px;font-weight:700}
-#res ul{max-width:520px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-#res li{background:#fff;border-radius:14px;padding:4px 10px}
-#warn{color:#900;font-size:15px;max-width:480px}
+#bar{flex:none;width:100%;height:max(40px,9.5vh);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;background:#fffa}
+#q{font-size:clamp(17px,6.5vh,30px);font-weight:700;text-align:center;flex:1}
+#menuBtn,#finBtn{border:2px solid #444;background:#f3f3f3;color:#111;border-radius:1.2em;font-size:inherit;padding:.2em .7em;height:80%}
+.big{font-size:clamp(28px,12vh,56px);font-weight:700;line-height:1}
+#rMiss{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5vh .6vw;justify-content:center;overflow:auto;max-height:36vh}
+#rMiss li{background:#fff;border-radius:1em;padding:.15em .6em;font-size:.85em}
 </style></head><body>
 
-<div id="menu" class="screen on">
+<div id="menu" class="screen on"><div class="mwrap">
   <h1>Türkiye Haritası Şehir Bulma Oyunu</h1>
-  <div class="lbl">Bölge</div>
-  <div class="row" id="regRow"></div>
-  <div class="lbl">Oyunun süresi (sn)</div>
-  <div class="row" id="timeRow"></div>
-  <label class="chk"><input type="checkbox" id="showNames" checked> İl isimleri gösterilsin</label>
-  <label class="chk"><input type="checkbox" id="sfx" checked> Ses efektleri</label>
+  <div class="row" id="modeRow"></div>
+  <div id="modeDesc"></div>
+  <div class="row">
+    <label class="sl" id="regBox">Bölge <select id="regSel"></select></label>
+    <span class="row" id="timeBox"><span>Süre (sn)</span><span class="row" id="timeRow"></span></span>
+    <label class="chk"><input type="checkbox" id="showNames" checked> İl isimleri</label>
+    <label class="chk"><input type="checkbox" id="sfx" checked> Ses</label>
+  </div>
   <button class="play" id="playBtn">▶</button>
   <div id="warn"></div>
   <input type="file" id="svgFile" accept=".svg,image/svg+xml" style="display:none">
-</div>
+</div></div>
 
 <div id="game" class="screen">
   <div id="mapHost"></div>
   <div id="bar">
     <button id="menuBtn">☰</button>
-    <span>Kalan Süre: <b id="t">0</b></span>
+    <span id="tl">Süre: <b id="t">0</b></span>
+    <span id="prog" style="display:none"></span>
     <span id="q"></span>
-    <span>Puan: <b id="sc">0</b></span>
+    <span id="scw">Puan: <b id="sc">0</b></span>
+    <button id="finBtn" style="display:none">Bitir</button>
   </div>
 </div>
 
-<div id="res" class="screen">
-  <h1>Süre doldu!</h1>
+<div id="res" class="screen"><div class="rwrap">
+  <h1 id="rTitle"></h1>
   <div class="big" id="rScore"></div>
   <div id="rAcc"></div>
-  <div id="rMissLbl" class="lbl"></div>
+  <div id="rMissLbl"></div>
   <ul id="rMiss"></ul>
-  <div class="row"><button class="chip" id="again">Tekrar Oyna</button><button class="chip" id="toMenu">Menü</button></div>
-</div>
+  <div class="row"><button class="chip" id="rOk">Tamam</button><button class="chip" id="again">Tekrar Oyna</button></div>
+</div></div>
 
-<!-- Harita SVG'sini APK için buraya yapıştırabilirsin (isteğe bağlı): -->
+<!-- Harita SVG'si -->
 <div id="inlineMap" style="display:none"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-2 274.81 964 410.37">
 <!-- Generated from amCharts geodata | Mercator projection -->
 <path id="TR-01" data-name="Adana" fill="#dadada" stroke="#fff" stroke-width="0.5"
@@ -309,9 +318,6 @@ d="M490.98,399.08L490.91,400.63L491.14,402.14L491.54,402.91L491.84,403.27L493.61
 <path id="TR-67" data-name="Zonguldak" fill="#dadada" stroke="#fff" stroke-width="0.5"
 d="M324.11,310.98L324.8,312.67L325.94,314.39L327.03,315.72L328.05,316.07L328.88,316.21L330.45,316.26L330.5,316.65L330.23,318.97L330.43,319.76L330.86,320.75L331.32,321.25L332.57,322.2L332.77,322.76L332.17,323.86L332.32,324.35L332.79,324.99L332.49,326.01L330.84,329.38L330.05,329.77L329.24,330.36L328.37,331.56L327.88,332.57L327.32,335.53L327.4,336.42L327.33,336.8L326.6,337.71L326.32,338.62L326.32,339.56L326.46,340.43L326.84,341.51L327.74,343.53L328.39,344.44L326.62,344.69L323.8,345.32L322.29,346.03L321.42,346.26L319.71,346.86L318.77,347.09L317.77,347.25L315.99,347.33L313.92,347.72L312.51,348.2L310.52,349.12L309.5,349.32L308.91,349.33L307.9,349.19L307.51,348.98L306,347.6L305.57,347.46L304.95,347.47L302.19,347.79L299.53,347.92L297.96,347.66L296.32,347.5L295.39,347.7L292.86,348.45L291.28,349.13L290.6,349.69L289.74,350.16L287.89,350.53L287.1,350.48L286.52,350.24L285.3,350.12L284.83,349.92L284.38,349.31L284,348.58L283.95,347.76L284.15,346.75L284,344.91L283.65,343.93L283.09,343.07L282.8,342.79L284.49,341.64L284.69,341.19L284.68,340.61L285.65,339.62L286.61,338.89L286.69,338.17L287.84,336.8L287.55,335.85L287.67,334.65L287.89,333.93L288.39,333.25L288.45,332.28L287.97,331.7L287.29,331.69L287.08,331.34L287.08,330.47L287.4,329.82L287.68,329.68L288.09,329.85L288.72,329.62L289.01,329.13L289.29,328.99L290.23,328.88L291.02,328.36L291.9,327.58L292.54,327.23L295.46,326.11L296.52,326.02L297.52,325.81L298.11,325.58L298.88,324.94L300.55,323.88L301.82,323.38L302.58,322.98L303.93,321.93L304.44,321.78L304.99,321.42L305.42,320.57L306.86,319.96L307.68,319.33L308.71,318.84L309.13,318.18L309.91,317.55L310.95,316.89L313.75,315.57L315.42,314.98L317.11,314.49L317.74,314.17L319.33,312.51L319.95,312.08L320.69,312.06L321.98,311.65L323.01,311.27Z"
 />
-<a id="amcharts-credit" href="https://www.amcharts.com/svg-maps/" xlink:href="https://www.amcharts.com/svg-maps/" target="_blank">
-<text x="957.37" y="678.12" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11.57" fill="#a3a3a3">Map by amcharts.com</text>
-</a>
 </svg></div>
 
 <script>
@@ -325,16 +331,21 @@ const REG={
 "Karadeniz":["Amasya","Artvin","Bartın","Bayburt","Bolu","Çorum","Düzce","Giresun","Gümüşhane","Karabük","Kastamonu","Ordu","Rize","Samsun","Sinop","Tokat","Trabzon","Zonguldak"],
 "Doğu Anadolu":["Ağrı","Ardahan","Bingöl","Bitlis","Elazığ","Erzincan","Erzurum","Hakkâri","Iğdır","Kars","Malatya","Muş","Tunceli","Van"],
 "Güneydoğu Anadolu":["Adıyaman","Batman","Diyarbakır","Gaziantep","Kilis","Mardin","Siirt","Şanlıurfa","Şırnak"]};
+const MODES={
+ klasik:{n:'Klasik',d:'Süreli oyun. Doğru bilince il eski rengine döner.'},
+ deneme:{n:'Deneme',d:'300 sn · Tüm Türkiye · Doğru yeşil, yanlış kırmızı kalır.'},
+ sinav:{n:'Sınav',d:'Süre yok · Seçtiğin yer gri olur · Sonuç en sonda.'}};
 
 const norm=s=>(s||'').toLocaleLowerCase('tr').replace(/[ıîi̇]/g,'i').replace(/[şś]/g,'s').replace(/ğ/g,'g').replace(/[üû]/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/â/g,'a').replace(/[^a-z]/g,'');
 const M={};PL.forEach(n=>M[norm(n)]=n);
 Object.assign(M,{afyon:"Afyonkarahisar",icel:"Mersin",maras:"Kahramanmaraş",kmaras:"Kahramanmaraş",urfa:"Şanlıurfa",antep:"Gaziantep"});
 
-let sel={reg:"Tüm Türkiye",time:60},svg,prov={},orig,state={};
+let sel={mode:'klasik',reg:'Tüm Türkiye',time:60},svg,prov={},orig,state={};
 const $=id=>document.getElementById(id);
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-// ses efektleri (dosya gerekmez, tarayıcıda üretilir)
+// ses efektleri
 let AC;
 function snd(type){
   if(!$('sfx').checked)return;
@@ -349,11 +360,21 @@ function snd(type){
       o.start(st);o.stop(st+d+.02)});
   }catch(e){}
 }
-// menü
-function chips(host,items,key,fmt=x=>x){host.innerHTML='';items.forEach(v=>{const b=document.createElement('button');b.className='chip'+(sel[key]===v?' sel':'');b.textContent=fmt(v);b.onclick=()=>{sel[key]=v;chips(host,items,key,fmt)};host.appendChild(b)})}
-chips($('regRow'),Object.keys(REG),'reg');chips($('timeRow'),[30,60,90,120],'time');
 
-// harita yükleme
+// menü
+function chips(host,items,key,fmt,cb){host.innerHTML='';items.forEach(v=>{const b=document.createElement('button');b.className='chip'+(sel[key]===v?' sel':'');b.textContent=fmt(v);b.onclick=()=>{sel[key]=v;chips(host,items,key,fmt,cb);cb&&cb()};host.appendChild(b)})}
+function onMode(){
+  $('modeDesc').textContent=MODES[sel.mode].d;
+  $('regBox').style.display=sel.mode==='deneme'?'none':'';
+  $('timeBox').style.display=sel.mode==='klasik'?'':'none';
+  $('showNames').checked=sel.mode==='klasik'}
+chips($('modeRow'),Object.keys(MODES),'mode',k=>MODES[k].n,onMode);
+chips($('timeRow'),[30,60,90,120],'time',x=>x);
+$('regSel').innerHTML=Object.keys(REG).map(r=>`<option>${r}</option>`).join('');
+$('regSel').onchange=e=>sel.reg=e.target.value;
+onMode();
+
+// harita
 function identify(el){
   const c=[];for(const a of ['data-iladi','data-name','data-il','name','title','inkscape:label','aria-label','id','data-id'])c.push(el.getAttribute(a));
   const t=el.querySelector(':scope>title');if(t)c.push(t.textContent);
@@ -369,7 +390,7 @@ function setupSvg(el){
     for(let p=e.parentNode;p&&p!==svg;p=p.parentNode)if(done.has(p))return;
     const n=identify(e);if(!n)return;done.add(e);e.dataset.p=n;(prov[n]=prov[n]||[]).push(e)});
   const found=Object.keys(prov).length;
-  $('warn').textContent=found<81?`Haritada ${found}/81 il tanındı. SVG'deki il adları/plaka kodları (id) eksik olabilir.`:'';
+  $('warn').textContent=found<81?`Haritada ${found}/81 il tanındı. SVG'deki il adları eksik olabilir.`:'';
   $('mapHost').innerHTML='';$('mapHost').appendChild(svg);
   svg.removeAttribute('width');svg.removeAttribute('height');
   const vb=svg.viewBox.baseVal;orig=vb&&vb.width?[vb.x,vb.y,vb.width,vb.height]:null;
@@ -377,52 +398,77 @@ function setupSvg(el){
 async function loadMap(){
   const inl=$('inlineMap').querySelector('svg');if(inl)return setupSvg(inl);
   try{const r=await fetch('turkiye.svg');if(!r.ok)throw 0;const d=new DOMParser().parseFromString(await r.text(),'image/svg+xml');return setupSvg(document.importNode(d.documentElement,true))}
-  catch(e){$('warn').innerHTML='turkiye.svg bulunamadı. Haritayı seç: <button class="chip" id="pick">SVG seç</button>';
+  catch(e){$('warn').innerHTML='turkiye.svg bulunamadı. <button class="chip" id="pick">SVG seç</button>';
     $('pick').onclick=()=>$('svgFile').click();return 0}}
 $('svgFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=new DOMParser().parseFromString(await f.text(),'image/svg+xml');setupSvg(document.importNode(d.documentElement,true))};
 loadMap();
 
 // oyun
-const toSvg=(el,m)=>{const r=el.getBoundingClientRect();const p=svg.createSVGPoint();const a=[],b=[];
+const toSvg=(el,m)=>{const r=el.getBoundingClientRect();const p=svg.createSVGPoint();
   p.x=r.left;p.y=r.top;const p1=p.matrixTransform(m);p.x=r.right;p.y=r.bottom;const p2=p.matrixTransform(m);return [p1.x,p1.y,p2.x,p2.y]};
+const paint=(n,c)=>(prov[n]||[]).forEach(e=>e.classList.add(c));
+function flash(n,cls,ms){(prov[n]||[]).forEach(e=>{if(e.classList.contains('ans-ok')||e.classList.contains('ans-bad'))return;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms)})}
+function stop(){clearInterval(state.tm);state.active=false}
 $('playBtn').onclick=async()=>{
   if(!svg||!Object.keys(prov).length){await loadMap();if(!svg||!Object.keys(prov).length)return}
   show('game');start()};
 function start(){
-  const names=REG[sel.reg];
+  stop();
+  const m=sel.mode,names=m==='deneme'?PL:REG[sel.reg];
   svg.querySelectorAll('.lab').forEach(l=>l.remove());
-  Object.entries(prov).forEach(([n,els])=>els.forEach(e=>{e.classList.remove('ok','bad');e.classList.toggle('off',!names.includes(n))}));
+  Object.entries(prov).forEach(([n,els])=>els.forEach(e=>{e.classList.remove('ok','bad','ans-ok','ans-bad','mark');e.classList.toggle('off',!names.includes(n))}));
   if(orig)svg.setAttribute('viewBox',orig.join(' '));
-  const m=svg.getScreenCTM().inverse();
-  // bölgeye yakınlaştır
-  if(sel.reg!=="Tüm Türkiye"){
+  const m1=svg.getScreenCTM().inverse();
+  if(names.length<PL.length){
     let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
-    names.forEach(n=>(prov[n]||[]).forEach(e=>{const [a,b,c,d]=toSvg(e,m);x1=Math.min(x1,a);y1=Math.min(y1,b);x2=Math.max(x2,c);y2=Math.max(y2,d)}));
+    names.forEach(n=>(prov[n]||[]).forEach(e=>{const [a,b,c,d]=toSvg(e,m1);x1=Math.min(x1,a);y1=Math.min(y1,b);x2=Math.max(x2,c);y2=Math.max(y2,d)}));
     const px=(x2-x1)*.06,py=(y2-y1)*.06;svg.setAttribute('viewBox',[x1-px,y1-py,x2-x1+2*px,y2-y1+2*py].join(' '))}
-  const m2=svg.getScreenCTM().inverse();const vb=svg.viewBox.baseVal;
-  const fs=(vb.width||800)/(names.length>40?95:sel.reg==="Tüm Türkiye"?95:55);
+  const m2=svg.getScreenCTM().inverse(),vb=svg.viewBox.baseVal;
+  const fs=(vb.width||800)/(names.length>40?95:55);
   if($('showNames').checked)names.forEach(n=>{const e=(prov[n]||[])[0];if(!e)return;
     const [a,b,c,d]=toSvg(e,m2);const t=document.createElementNS('http://www.w3.org/2000/svg','text');
     t.setAttribute('class','lab');t.setAttribute('x',(a+c)/2);t.setAttribute('y',(b+d)/2);t.style.fontSize=fs+'px';t.textContent=n;svg.appendChild(t)});
-  state={pool:[...names].sort(()=>Math.random()-.5),i:0,score:0,tries:0,miss:[],left:sel.time,lock:false};
+  state={m,pool:shuffle(names),i:0,score:0,tries:0,miss:[],ans:{},total:names.length,active:true,lock:false,left:m==='klasik'?sel.time:300};
+  $('tl').style.display=m==='sinav'?'none':'';
+  $('scw').style.display=m==='sinav'?'none':'';
+  $('prog').style.display=m==='sinav'?'':'none';
+  $('finBtn').style.display=m==='sinav'?'':'none';
   $('sc').textContent=0;$('t').textContent=state.left;next();
-  clearInterval(state.tm);state.tm=setInterval(()=>{$('t').textContent=--state.left;if(state.left<=0)end();else if(state.left<=5)snd('tick')},1000)}
+  if(m!=='sinav')state.tm=setInterval(()=>{$('t').textContent=--state.left;if(state.left<=0)end();else if(state.left<=5)snd('tick')},1000)}
 function next(){
-  if(state.i>=state.pool.length){state.pool.sort(()=>Math.random()-.5);state.i=0}
-  state.cur=state.pool[state.i++];$('q').textContent=state.cur;state.lock=false}
-function flash(n,cls,ms){(prov[n]||[]).forEach(e=>{e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms)})}
+  if(state.m==='klasik'&&state.i>=state.pool.length){state.pool=shuffle(state.pool);state.i=0}
+  if(state.i>=state.pool.length){end();return}
+  state.cur=state.pool[state.i++];state.lock=false;
+  $('q').textContent=state.cur;
+  $('prog').textContent=`${state.i}/${state.total}`}
 $('mapHost').addEventListener('click',ev=>{
-  if(state.lock||!state.cur)return;const e=ev.target.closest('[data-p]');if(!e)return;
-  const n=e.dataset.p;state.lock=true;state.tries++;
-  if(n===state.cur){state.score++;$('sc').textContent=state.score;flash(n,'ok',600);snd('ok')}
-  else{state.miss.push(state.cur);flash(n,'bad',900);flash(state.cur,'ok',900);snd('bad');if(navigator.vibrate)navigator.vibrate(120)}
-  setTimeout(()=>{if(state.left>0)next()},n===state.cur?600:950)});
-function end(){clearInterval(state.tm);state.cur=null;snd('end');
-  $('rScore').textContent=state.score+' doğru';
-  $('rAcc').textContent=state.tries?`Doğruluk: %${Math.round(state.score/state.tries*100)} (${state.tries} deneme)`:'';
-  const u=[...new Set(state.miss)];$('rMissLbl').textContent=u.length?'Tekrar çalışılacak iller:':'';
-  $('rMiss').innerHTML=u.map(n=>`<li>${n}</li>`).join('');show('res')}
-$('menuBtn').onclick=()=>{clearInterval(state.tm);show('menu')};
+  if(!state.active||state.lock||!state.cur)return;
+  const e=ev.target.closest('[data-p]');if(!e)return;
+  const n=e.dataset.p,m=state.m,q=state.cur;state.lock=true;state.tries++;
+  if(m==='sinav'){state.ans[q]=n;paint(n,'mark');snd('tick');setTimeout(()=>state.active&&next(),250);return}
+  const ok=n===q;
+  if(ok)state.score++;else state.miss.push({q,a:n});
+  $('sc').textContent=state.score;
+  if(m==='deneme'){paint(q,ok?'ans-ok':'ans-bad');if(!ok)flash(n,'bad',700)}
+  else if(ok)flash(n,'ok',600);else{flash(n,'bad',900);flash(q,'ok',900)}
+  snd(ok?'ok':'bad');if(!ok&&navigator.vibrate)navigator.vibrate(120);
+  setTimeout(()=>state.active&&next(),m==='deneme'?400:ok?600:950)});
+function end(){
+  const m=state.m,timeUp=state.left<=0;stop();state.cur=null;snd('end');
+  let list=[];
+  if(m==='sinav'){state.score=0;state.miss=[];
+    state.pool.slice(0,state.tries).forEach(q=>state.ans[q]===q?state.score++:state.miss.push({q,a:state.ans[q]}))}
+  if(m!=='klasik'){list=state.miss.map(x=>`${x.q} → ${x.a}`);
+    const blank=state.pool.slice(state.tries);blank.forEach(q=>list.push(`${q} → boş`))}
+  else list=[...new Set(state.miss.map(x=>x.q))];
+  $('rTitle').textContent=m==='sinav'?'Sınav bitti':timeUp?'Süre doldu!':'Tamamlandı!';
+  $('rScore').textContent=m==='klasik'?`${state.score} doğru`:`${state.score} / ${state.total}`;
+  $('rAcc').textContent=m==='klasik'?(state.tries?`Doğruluk: %${Math.round(state.score/state.tries*100)} (${state.tries} deneme)`:''):`Doğru: ${state.score} · Yanlış: ${state.miss.length} · Boş: ${state.total-state.tries}`;
+  $('rMissLbl').textContent=list.length?(m==='klasik'?'Tekrar çalışılacak iller:':'Yanlış / boş (sorulan → cevabın):'):'';
+  $('rMiss').innerHTML=list.map(t=>`<li>${t}</li>`).join('');
+  show('res')}
+$('menuBtn').onclick=()=>{if(state.m!=='klasik'&&state.active&&!confirm('Oyundan çıkılsın mı? İlerleme kaybolur.'))return;stop();show('menu')};
+$('finBtn').onclick=()=>{if(state.active&&confirm('Sınavı bitirmek istiyor musun?'))end()};
 $('again').onclick=()=>{show('game');start()};
-$('toMenu').onclick=()=>show('menu');
+$('rOk').onclick=()=>show('menu');
 </script></body></html>
