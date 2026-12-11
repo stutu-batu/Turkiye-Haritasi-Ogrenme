@@ -4,7 +4,7 @@
 <title>Türkiye Haritası Şehir Bulma Oyunu</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,Arial,sans-serif;background:#64b2f1;color:#111;font-size:clamp(13px,4.2vh,19px)}
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,Arial,sans-serif;background:#9dd0d2;color:#111;font-size:clamp(13px,4.2vh,19px)}
 body{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .screen{display:none;width:100%;height:100%}
 .screen.on{display:flex}
@@ -27,6 +27,7 @@ label.chk input{width:1.3em;height:1.3em}
 [data-p].ok,[data-p].ans-ok{fill:#6a9a4a!important}
 [data-p].bad,[data-p].ans-bad{fill:#e56b4f!important}
 [data-p].mark{fill:#9a9a9a!important}
+[data-p].mark,[data-p].ans-ok,[data-p].ans-bad{pointer-events:none;cursor:default}
 .lab{font-size:9px;fill:#111;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
 #bar{flex:none;width:100%;height:max(40px,9.5vh);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;background:#fffa}
 #q{font-size:clamp(17px,6.5vh,30px);font-weight:700;text-align:center;flex:1}
@@ -43,11 +44,11 @@ label.chk input{width:1.3em;height:1.3em}
   <div class="row">
     <label class="sl" id="regBox">Bölge <select id="regSel"></select></label>
     <span class="row" id="timeBox"><span>Süre (sn)</span><span class="row" id="timeRow"></span></span>
+    <span class="row" id="dtimeBox"><span>Süre (sn)</span><span class="row" id="dtimeRow"></span></span>
     <label class="chk" id="namesBox"><input type="checkbox" id="showNames" checked> İl isimleri</label>
     <label class="chk"><input type="checkbox" id="sfx" checked> Ses</label>
   </div>
   <button class="play" id="playBtn">▶</button>
-  <text>Umarım yardımcı oluyordur. -Batu</text>
   <div id="warn"></div>
   <input type="file" id="svgFile" accept=".svg,image/svg+xml" style="display:none">
 </div></div>
@@ -319,6 +320,9 @@ d="M490.98,399.08L490.91,400.63L491.14,402.14L491.54,402.91L491.84,403.27L493.61
 <path id="TR-67" data-name="Zonguldak" fill="#dadada" stroke="#fff" stroke-width="0.5"
 d="M324.11,310.98L324.8,312.67L325.94,314.39L327.03,315.72L328.05,316.07L328.88,316.21L330.45,316.26L330.5,316.65L330.23,318.97L330.43,319.76L330.86,320.75L331.32,321.25L332.57,322.2L332.77,322.76L332.17,323.86L332.32,324.35L332.79,324.99L332.49,326.01L330.84,329.38L330.05,329.77L329.24,330.36L328.37,331.56L327.88,332.57L327.32,335.53L327.4,336.42L327.33,336.8L326.6,337.71L326.32,338.62L326.32,339.56L326.46,340.43L326.84,341.51L327.74,343.53L328.39,344.44L326.62,344.69L323.8,345.32L322.29,346.03L321.42,346.26L319.71,346.86L318.77,347.09L317.77,347.25L315.99,347.33L313.92,347.72L312.51,348.2L310.52,349.12L309.5,349.32L308.91,349.33L307.9,349.19L307.51,348.98L306,347.6L305.57,347.46L304.95,347.47L302.19,347.79L299.53,347.92L297.96,347.66L296.32,347.5L295.39,347.7L292.86,348.45L291.28,349.13L290.6,349.69L289.74,350.16L287.89,350.53L287.1,350.48L286.52,350.24L285.3,350.12L284.83,349.92L284.38,349.31L284,348.58L283.95,347.76L284.15,346.75L284,344.91L283.65,343.93L283.09,343.07L282.8,342.79L284.49,341.64L284.69,341.19L284.68,340.61L285.65,339.62L286.61,338.89L286.69,338.17L287.84,336.8L287.55,335.85L287.67,334.65L287.89,333.93L288.39,333.25L288.45,332.28L287.97,331.7L287.29,331.69L287.08,331.34L287.08,330.47L287.4,329.82L287.68,329.68L288.09,329.85L288.72,329.62L289.01,329.13L289.29,328.99L290.23,328.88L291.02,328.36L291.9,327.58L292.54,327.23L295.46,326.11L296.52,326.02L297.52,325.81L298.11,325.58L298.88,324.94L300.55,323.88L301.82,323.38L302.58,322.98L303.93,321.93L304.44,321.78L304.99,321.42L305.42,320.57L306.86,319.96L307.68,319.33L308.71,318.84L309.13,318.18L309.91,317.55L310.95,316.89L313.75,315.57L315.42,314.98L317.11,314.49L317.74,314.17L319.33,312.51L319.95,312.08L320.69,312.06L321.98,311.65L323.01,311.27Z"
 />
+<a id="amcharts-credit" href="https://www.amcharts.com/svg-maps/" xlink:href="https://www.amcharts.com/svg-maps/" target="_blank">
+<text x="957.37" y="678.12" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="11.57" fill="#a3a3a3">Map by amcharts.com</text>
+</a>
 </svg></div>
 
 <script>
@@ -333,15 +337,15 @@ const REG={
 "Doğu Anadolu":["Ağrı","Ardahan","Bingöl","Bitlis","Elazığ","Erzincan","Erzurum","Hakkâri","Iğdır","Kars","Malatya","Muş","Tunceli","Van"],
 "Güneydoğu Anadolu":["Adıyaman","Batman","Diyarbakır","Gaziantep","Kilis","Mardin","Siirt","Şanlıurfa","Şırnak"]};
 const MODES={
- klasik:{n:'Klasik',d:'Normal öğrenmek için'},
- deneme:{n:'Deneme',d:'Kendini dene ve sonucu hemen gör'},
- sinav:{n:'Sınav',d:'Adeta gerçek bir sınav'}};
+ klasik:{n:'Klasik',d:'Süreli oyun. Doğru bilince il eski rengine döner.'},
+ deneme:{n:'Deneme',d:'Tüm Türkiye · Doğru yeşil, yanlış kırmızı kalır.'},
+ sinav:{n:'Sınav',d:'Süre yok · Tüm Türkiye · Seçtiğin yer gri olur · Sonuç en sonda.'}};
 
 const norm=s=>(s||'').toLocaleLowerCase('tr').replace(/[ıîi̇]/g,'i').replace(/[şś]/g,'s').replace(/ğ/g,'g').replace(/[üû]/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/â/g,'a').replace(/[^a-z]/g,'');
 const M={};PL.forEach(n=>M[norm(n)]=n);
 Object.assign(M,{afyon:"Afyonkarahisar",icel:"Mersin",maras:"Kahramanmaraş",kmaras:"Kahramanmaraş",urfa:"Şanlıurfa",antep:"Gaziantep"});
 
-let sel={mode:'klasik',reg:'Tüm Türkiye',time:60},svg,prov={},orig,state={};
+let sel={mode:'klasik',reg:'Tüm Türkiye',time:60,dtime:300},svg,prov={},orig,state={};
 const $=id=>document.getElementById(id);
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -369,9 +373,11 @@ function onMode(){
   $('regBox').style.display=sel.mode==='klasik'?'':'none';
   $('namesBox').style.display=sel.mode==='klasik'?'':'none';
   $('timeBox').style.display=sel.mode==='klasik'?'':'none';
+  $('dtimeBox').style.display=sel.mode==='deneme'?'':'none';
   $('showNames').checked=sel.mode==='klasik'}
 chips($('modeRow'),Object.keys(MODES),'mode',k=>MODES[k].n,onMode);
 chips($('timeRow'),[30,60,90,120],'time',x=>x);
+chips($('dtimeRow'),[300,400,500,600],'dtime',x=>x);
 $('regSel').innerHTML=Object.keys(REG).map(r=>`<option>${r}</option>`).join('');
 $('regSel').onchange=e=>sel.reg=e.target.value;
 onMode();
@@ -430,7 +436,7 @@ function start(){
   if(m==='klasik'&&$('showNames').checked)names.forEach(n=>{const e=(prov[n]||[])[0];if(!e)return;
     const [a,b,c,d]=toSvg(e,m2);const t=document.createElementNS('http://www.w3.org/2000/svg','text');
     t.setAttribute('class','lab');t.setAttribute('x',(a+c)/2);t.setAttribute('y',(b+d)/2);t.style.fontSize=fs+'px';t.textContent=n;svg.appendChild(t)});
-  state={m,pool:shuffle(names),i:0,score:0,tries:0,miss:[],ans:{},total:names.length,active:true,lock:false,left:m==='klasik'?sel.time:300};
+  state={m,pool:shuffle(names),i:0,score:0,tries:0,miss:[],ans:{},total:names.length,active:true,lock:false,left:m==='klasik'?sel.time:sel.dtime};
   $('tl').style.display=m==='sinav'?'none':'';
   $('scw').style.display=m==='sinav'?'none':'';
   $('prog').style.display=m==='sinav'?'':'none';
@@ -446,6 +452,7 @@ function next(){
 $('mapHost').addEventListener('click',ev=>{
   if(!state.active||state.lock||!state.cur)return;
   const e=ev.target.closest('[data-p]');if(!e)return;
+  if(state.m!=='klasik'&&['mark','ans-ok','ans-bad'].some(c=>e.classList.contains(c)))return;
   const n=e.dataset.p,m=state.m,q=state.cur;state.lock=true;state.tries++;
   if(m==='sinav'){state.ans[q]=n;paint(n,'mark');snd('tick');setTimeout(()=>state.active&&next(),250);return}
   const ok=n===q;
