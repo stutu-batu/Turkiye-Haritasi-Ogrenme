@@ -31,10 +31,13 @@ label.chk input{width:1.3em;height:1.3em}
 .lab{font-size:9px;fill:#111;pointer-events:none;text-anchor:middle;dominant-baseline:middle}
 #bar{flex:none;width:100%;height:max(40px,9.5vh);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;background:#fffa}
 #q{font-size:clamp(17px,6.5vh,30px);font-weight:700;text-align:center;flex:1}
-#menuBtn,#finBtn{border:2px solid #444;background:#f3f3f3;color:#111;border-radius:1.2em;font-size:inherit;padding:.2em .7em;height:80%}
+#skipBtn:disabled{opacity:.4}
+#menuBtn,#finBtn,#skipBtn{white-space:nowrap;border:2px solid #444;background:#f3f3f3;color:#111;border-radius:1.2em;font-size:inherit;padding:.2em .7em;height:80%}
 .big{font-size:clamp(28px,12vh,56px);font-weight:700;line-height:1}
 #rMiss{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5vh .6vw;justify-content:center;overflow:auto;max-height:36vh}
 #rMiss li{background:#fff;border-radius:1em;padding:.15em .6em;font-size:.85em}
+#menu .mwrap{justify-content:safe center;padding-bottom:3em}
+#repoLink{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));font-size:.85em;color:#111;background:#fff;border:2px solid #222;border-radius:2em;padding:.35em .9em;text-decoration:underline}
 </style></head><body>
 
 <div id="menu" class="screen on"><div class="mwrap">
@@ -52,6 +55,7 @@ label.chk input{width:1.3em;height:1.3em}
   <text>Umarım yardımcı oluyordur. -Batu</text>
   <div id="warn"></div>
   <input type="file" id="svgFile" accept=".svg,image/svg+xml" style="display:none">
+  <a id="repoLink" href="https://github.com/stutu-batu/Turkiye-Haritasi-Ogrenme" target="_blank" rel="noopener noreferrer">Projenin kaynak kodu için tıklayınız</a>
 </div></div>
 
 <div id="game" class="screen">
@@ -61,6 +65,7 @@ label.chk input{width:1.3em;height:1.3em}
     <span id="tl">Süre: <b id="t">0</b></span>
     <span id="prog" style="display:none"></span>
     <span id="q"></span>
+    <button id="skipBtn" style="display:none">GEÇ</button>
     <span id="scw">Puan: <b id="sc">0</b></span>
     <button id="finBtn" style="display:none">Bitir</button>
   </div>
@@ -335,7 +340,7 @@ const REG={
 "Doğu Anadolu":["Ağrı","Ardahan","Bingöl","Bitlis","Elazığ","Erzincan","Erzurum","Hakkâri","Iğdır","Kars","Malatya","Muş","Tunceli","Van"],
 "Güneydoğu Anadolu":["Adıyaman","Batman","Diyarbakır","Gaziantep","Kilis","Mardin","Siirt","Şanlıurfa","Şırnak"]};
 const MODES={
- klasik:{n:'Klasik',d:'Süreli oyun. Doğru bilince il eski rengine döner.'},
+ klasik:{n:'Klasik',d:'Süreli oyun. Doğru bilince il eski rengine döner. İlk defa öğrenmek için iyidir.'},
  deneme:{n:'Deneme',d:'Tüm Türkiye · Doğru yeşil, yanlış kırmızı kalır.'},
  sinav:{n:'Sınav',d:'Süre yok · Tüm Türkiye · Seçtiğin yer gri olur · Sonuç en sonda.'}};
 
@@ -439,6 +444,7 @@ function start(){
   $('scw').style.display=m==='sinav'?'none':'';
   $('prog').style.display=m==='sinav'?'':'none';
   $('finBtn').style.display=m==='sinav'?'':'none';
+  $('skipBtn').style.display=m==='klasik'?'none':'';
   $('sc').textContent=0;$('t').textContent=state.left;next();
   if(m!=='sinav')state.tm=setInterval(()=>{$('t').textContent=--state.left;if(state.left<=0)end();else if(state.left<=5)snd('tick')},1000)}
 function next(){
@@ -446,7 +452,8 @@ function next(){
   if(state.i>=state.pool.length){end();return}
   state.cur=state.pool[state.i++];state.lock=false;
   $('q').textContent=state.cur;
-  $('prog').textContent=`${state.i}/${state.total}`}
+  $('prog').textContent=`${state.i}/${state.total}`;
+  $('skipBtn').disabled=state.i>=state.pool.length}
 $('mapHost').addEventListener('click',ev=>{
   if(!state.active||state.lock||!state.cur)return;
   const e=ev.target.closest('[data-p]');if(!e)return;
@@ -474,6 +481,10 @@ function end(){
   $('rMissLbl').textContent=list.length?(m==='klasik'?'Tekrar çalışılacak iller:':'Yanlış / boş (sorulan → cevabın):'):'';
   $('rMiss').innerHTML=list.map(t=>`<li>${t}</li>`).join('');
   show('res')}
+$('skipBtn').onclick=()=>{
+  if(!state.active||state.lock||state.i>=state.pool.length)return;
+  // geçilen il sıranın sonuna gider
+  state.pool.push(...state.pool.splice(--state.i,1));next()};
 $('menuBtn').onclick=()=>{if(state.m!=='klasik'&&state.active&&!confirm('Oyundan çıkılsın mı? İlerleme kaybolur.'))return;stop();show('menu')};
 $('finBtn').onclick=()=>{if(state.active&&confirm('Sınavı bitirmek istiyor musun?'))end()};
 $('again').onclick=()=>{show('game');start()};
