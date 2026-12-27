@@ -33,6 +33,13 @@ jobs:
           sed -i 's|<activity|<activity android:screenOrientation="sensorLandscape"|' android/app/src/main/AndroidManifest.xml
           grep -n "sensorLandscape" android/app/src/main/AndroidManifest.xml
 
+      - name: Tam ekran eklentisi
+        run: |
+          DIR=$(dirname "$(find android/app/src/main/java -name MainActivity.java | head -n 1)")
+          echo "MainActivity klasoru: $DIR"
+          cp tools/android/MainActivity.java tools/android/FullscreenPlugin.java "$DIR"/
+          grep -n "^package" "$DIR"/MainActivity.java "$DIR"/FullscreenPlugin.java
+
       - name: Uygulama ikonunu olustur
         run: |
           pip install pillow
