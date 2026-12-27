@@ -20,8 +20,8 @@ label.chk input{width:1.3em;height:1.3em}
 #warn{color:#900;font-size:.8em;max-width:480px}
 #game{flex-direction:column}
 #mapHost{flex:1;width:100%;min-height:0}
-#mapHost svg{width:100%;height:100%;display:block;touch-action:manipulation}
-[data-p]{fill:#f3dfa6;stroke:#999;stroke-width:.6;cursor:pointer;transition:fill .3s,opacity .4s}
+#mapHost svg{width:100%;height:100%;display:block;touch-action:none}
+[data-p]{fill:#f3dfa6;stroke:#666;stroke-width:var(--sw,.7);cursor:pointer;transition:fill .3s,opacity .4s}
 [data-p].off{fill:#d9d2b8;opacity:.45;pointer-events:none}
 [data-p].ok,[data-p].ans-ok{fill:#6a9a4a!important}
 [data-p].bad,[data-p].ans-bad{fill:#e56b4f!important}
@@ -34,8 +34,8 @@ label.chk input{width:1.3em;height:1.3em}
 .rlab{fill:#fff;font-weight:800;pointer-events:none;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#000a;stroke-width:3px;stroke-linejoin:round}
 #bar{flex:none;width:100%;height:max(40px,9.5vh);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;background:#fffa}
 #q{font-size:clamp(17px,6.5vh,30px);font-weight:700;text-align:center;flex:1}
-#skipBtn:disabled{opacity:.4}
-#menuBtn,#skipBtn,#allBtn{white-space:nowrap;border:2px solid #444;background:#f3f3f3;color:#111;border-radius:1.2em;font-size:inherit;padding:.2em .7em;height:80%}
+#skipBtn:disabled,#resetBtn:disabled{opacity:.4}
+#menuBtn,#skipBtn,#allBtn,#resetBtn{white-space:nowrap;border:2px solid #444;background:#f3f3f3;color:#111;border-radius:1.2em;font-size:inherit;padding:.2em .7em;height:80%}
 .big{font-size:clamp(28px,12vh,56px);font-weight:700;line-height:1}
 #rMiss{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5vh .6vw;justify-content:center;overflow:auto;max-height:36vh}
 #rMiss li{background:#fff;border-radius:1em;padding:.15em .6em;font-size:.85em}
@@ -69,6 +69,7 @@ label.chk input{width:1.3em;height:1.3em}
     <button id="menuBtn">☰</button>
     <span id="tl">Süre: <b id="t">0</b></span>
     <span id="q"></span>
+    <button id="resetBtn" style="display:none" disabled>Sıfırla</button>
     <button id="skipBtn" style="display:none">GEÇ</button>
     <span id="scw">Puan: <b id="sc">0</b></span>
     <button id="allBtn" style="display:none">Tüm Türkiye</button>
@@ -429,21 +430,29 @@ function bbox(names,m){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
 function calcVB(names){ // viewBox'ın orijinal olduğu varsayılır
   const [x1,y1,x2,y2]=bbox(names,svg.getScreenCTM().inverse());const px=(x2-x1)*.06,py=(y2-y1)*.06;
   return [x1-px,y1-py,x2-x1+2*px,y2-y1+2*py]}
+let viewAnimId=0,returnT=0;
+function viewChanged(){
+  if(!state||!state.base||!svg)return;
+  const vb=svg.viewBox.baseVal,z=state.base[2]/vb.width;
+  svg.style.setProperty('--sw',(.7/Math.sqrt(z)).toFixed(3));
+  $('resetBtn').disabled=z<1.01}
 function animVB(to,ms,cb){
-  const f=svg.viewBox.baseVal,a=[f.x,f.y,f.width,f.height],t0=performance.now();
+  const id=++viewAnimId,f=svg.viewBox.baseVal,a=[f.x,f.y,f.width,f.height],t0=performance.now();
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  (function step(now){const k=Math.min(1,(now-t0)/ms),e=ease(k);
-    svg.setAttribute('viewBox',a.map((v,i)=>v+(to[i]-v)*e).join(' '));
-    k<1?requestAnimationFrame(step):cb()})(t0)}
+  (function step(now){if(id!==viewAnimId)return;
+    const k=Math.min(1,(now-t0)/ms),e=ease(k);
+    svg.setAttribute('viewBox',a.map((v,i)=>v+(to[i]-v)*e).join(' '));viewChanged();
+    k<1?requestAnimationFrame(step):(cb&&cb())})(t0)}
 const paint=(n,c)=>(prov[n]||[]).forEach(e=>e.classList.add(c));
 const allEls=()=>Object.values(prov).flat();
 function flash(n,cls,ms){(prov[n]||[]).forEach(e=>{if(e.classList.contains('ans-ok')||e.classList.contains('ans-bad'))return;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms)})}
-function stop(){clearInterval(state.tm);state.active=false}
+function stop(){clearInterval(state.tm);state.active=false;viewAnimId++;clearTimeout(returnT)}
 function setBar(kind){
   const p=kind==='pick';
   $('tl').style.display=p?'none':'';$('scw').style.display=p?'none':'';
   $('allBtn').style.display=p?'':'none';
   $('skipBtn').style.display=(!p&&state.keep)?'':'none';
+  $('resetBtn').style.display=(!p&&state.m==='deneme')?'':'none';
   if(p)$('q').textContent='Bir bölge seç'}
 
 // bölge seçimi (harita üzerinden)
@@ -490,9 +499,9 @@ function start(){
     const [a,b,c,d]=toSvg(e,m2);const t=document.createElementNS('http://www.w3.org/2000/svg','text');
     t.setAttribute('class','lab');t.setAttribute('x',(a+c)/2);t.setAttribute('y',(b+d)/2);t.style.fontSize=fs+'px';t.textContent=n;svg.appendChild(t)});
   const total=m==='klasik'?sel.time:sel.dtime;
-  state={m,pool:shuffle(names),i:0,score:0,tries:0,miss:[],total:names.length,active:true,lock:false,left:total,full:total,loop:m==='klasik'&&sel.loopm==='tekrar'};
+  state={m,base:[vb.x,vb.y,vb.width,vb.height],pool:shuffle(names),i:0,score:0,tries:0,miss:[],total:names.length,active:true,lock:false,left:total,full:total,loop:m==='klasik'&&sel.loopm==='tekrar'};
   state.keep=!state.loop;
-  setBar('play');
+  setBar('play');viewChanged();
   $('sc').textContent=0;$('t').textContent=state.left;next();
   state.tm=setInterval(()=>{state.left--;$('t').textContent=state.left;
     if(state.left<=0)end();else if(state.left<=5)snd('tick')},1000)}
@@ -503,6 +512,7 @@ function next(){
   $('q').textContent=state.cur;
   $('skipBtn').disabled=state.i>=state.pool.length}
 $('mapHost').addEventListener('click',ev=>{
+  if(performance.now()<clickBlock||ptrs.size>=2)return;
   const e=ev.target.closest('[data-p]');if(!e)return;
   if(state.picking){if(e.dataset.r!==undefined)choosePick(+e.dataset.r);return}
   if(!state.active||state.lock||!state.cur)return;
@@ -535,6 +545,47 @@ $('menuBtn').onclick=()=>{if(state.keep&&state.active&&!confirm('Oyundan çıkı
 $('again').onclick=()=>{show('game');start()};
 $('rReg').onclick=()=>openPicker();
 $('rOk').onclick=()=>show('menu');
+
+// iki parmakla yakınlaştırma ve kaydırma
+const ptrs=new Map(),MAXZ=8;let gest=null,clickBlock=0;
+function zoomPan(pm,nm,f){
+  const b=state.base,r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;
+  const w=vb.width,k=Math.min(r.width/w,r.height/vb.height);
+  const ox=(r.width-w*k)/2,oy=(r.height-vb.height*k)/2;
+  const px=vb.x+(pm.x-r.left-ox)/k,py=vb.y+(pm.y-r.top-oy)/k;
+  const nw=Math.min(b[2],Math.max(b[2]/MAXZ,w/f)),nh=nw*b[3]/b[2];
+  const k2=Math.min(r.width/nw,r.height/nh),ox2=(r.width-nw*k2)/2,oy2=(r.height-nh*k2)/2;
+  let nx=px-(nm.x-r.left-ox2)/k2,ny=py-(nm.y-r.top-oy2)/k2;
+  const mx=(b[2]-nw)*.06,my=(b[3]-nh)*.06;
+  nx=Math.min(b[0]+b[2]-nw+mx,Math.max(b[0]-mx,nx));
+  ny=Math.min(b[1]+b[3]-nh+my,Math.max(b[1]-my,ny));
+  svg.setAttribute('viewBox',[nx,ny,nw,nh].join(' '));viewChanged()}
+function gestureStart(){viewAnimId++;clearTimeout(returnT);clickBlock=performance.now()+400}
+function gestureEnd(){
+  clickBlock=performance.now()+400;gest=null;
+  // klasik modda parmak kalkınca harita yumuşakça eski haline döner
+  if(state.m==='klasik'&&state.active){clearTimeout(returnT);returnT=setTimeout(()=>animVB(state.base.slice(),450),100)}}
+function twoFingers(){const a=[...ptrs.values()].slice(0,2);return{mid:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1}}
+const host=$('mapHost'),canZoom=()=>svg&&state.base&&state.active&&!state.picking;
+host.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'||!canZoom())return;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){gestureStart();gest=twoFingers()}});
+host.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId))return;
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size>=2&&gest&&canZoom()){const n=twoFingers();zoomPan(gest.mid,n.mid,n.d/gest.d);gest=n}});
+['pointerup','pointercancel'].forEach(ev=>host.addEventListener(ev,e=>{
+  if(!ptrs.has(e.pointerId))return;
+  const had=ptrs.size>=2;ptrs.delete(e.pointerId);
+  if(had&&ptrs.size<2)gestureEnd()}));
+// bilgisayarda fare tekerleği ile de denenebilir
+let wheelT=0;
+host.addEventListener('wheel',e=>{
+  if(!canZoom())return;e.preventDefault();viewAnimId++;clearTimeout(returnT);
+  const p={x:e.clientX,y:e.clientY};zoomPan(p,p,e.deltaY<0?1.2:1/1.2);
+  clearTimeout(wheelT);wheelT=setTimeout(gestureEnd,250)},{passive:false});
+$('resetBtn').onclick=()=>{if(state.base)animVB(state.base.slice(),400)};
 
 // tam ekran (Android uygulamasında yerel eklenti, tarayıcıda Fullscreen API)
 let fsOn=false;
