@@ -40,6 +40,7 @@ label.chk input{width:1.3em;height:1.3em}
 #rMiss{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.5vh .6vw;justify-content:center;overflow:auto;max-height:36vh}
 #rMiss li{background:#fff;border-radius:1em;padding:.15em .6em;font-size:.85em}
 #menu .mwrap{justify-content:safe center;padding-bottom:3em}
+#fsBtn{position:fixed;right:calc(12px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));font-size:.85em;padding:.35em .9em}
 #repoLink{position:fixed;right:calc(12px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));font-size:.85em;color:#111;background:#fff;border:2px solid #222;border-radius:2em;padding:.35em .9em;text-decoration:underline}
 </style></head><body>
 
@@ -58,6 +59,7 @@ label.chk input{width:1.3em;height:1.3em}
   <span>Umarım yardımcı oluyordur. -Batu</span>
   <div id="warn"></div>
   <input type="file" id="svgFile" accept=".svg,image/svg+xml" style="display:none">
+  <button class="chip" id="fsBtn" style="display:none">⛶ Tam ekran</button>
   <a id="repoLink" href="https://github.com/stutu-batu/Turkiye-Haritasi-Ogrenme" target="_blank" rel="noopener noreferrer">Projenin kaynak kodu için tıklayınız</a>
 </div></div>
 
@@ -533,4 +535,28 @@ $('menuBtn').onclick=()=>{if(state.keep&&state.active&&!confirm('Oyundan çıkı
 $('again').onclick=()=>{show('game');start()};
 $('rReg').onclick=()=>openPicker();
 $('rOk').onclick=()=>show('menu');
+
+// tam ekran (Android uygulamasında yerel eklenti, tarayıcıda Fullscreen API)
+let fsOn=false;
+const fsPlugin=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Fullscreen;
+const webFS=()=>{const e=document.documentElement;return e.requestFullscreen||e.webkitRequestFullscreen};
+function updFS(){$('fsBtn').textContent=fsOn?'⛶ Tam ekrandan çık':'⛶ Tam ekran'}
+async function setNative(on){
+  const P=fsPlugin();
+  if(P&&P.set)return P.set({on});
+  if(window.Capacitor&&window.Capacitor.nativePromise)return window.Capacitor.nativePromise('Fullscreen','set',{on});
+  throw 0}
+async function toggleFS(){
+  const want=!fsOn;let ok=false;
+  try{await setNative(want);fsOn=want;ok=true}catch(e){}
+  if(!ok){
+    try{const d=document,e=d.documentElement;
+      if(want)await webFS().call(e);else await (d.exitFullscreen||d.webkitExitFullscreen).call(d);
+      fsOn=want}catch(e){}}
+  updFS()}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{fsOn=!!(document.fullscreenElement||document.webkitFullscreenElement);updFS()}));
+if(window.Capacitor||webFS())$('fsBtn').style.display='';
+$('fsBtn').onclick=toggleFS;
+try{const P=fsPlugin();if(P&&P.get)P.get().then(r=>{fsOn=!!r.on;updFS()}).catch(()=>{})}catch(e){}
+updFS();
 </script></body></html>
